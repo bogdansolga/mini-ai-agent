@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+bun.lockb
+tsconfig.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+
+# Workspace is local-only — track only the directory marker
+workspace/*
+!workspace/.gitkeep
+
+# Local user input documents
+/house-design-handoff.md
+/DS3_Randomizer_Firelink_Fog_Doors*.docx
