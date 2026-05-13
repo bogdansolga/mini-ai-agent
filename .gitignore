@@ -17,4 +17,4 @@ workspace/*
 
 # Local user input documents
 /house-design-handoff.md
-/DS3_Randomizer_Firelink_Fog_Doors*.docx
+/*.docx
