@@ -2,6 +2,8 @@
 
 A terminal-based AI agent that breaks down Markdown spec documents into actionable plans, via direct Anthropic SDK integration.
 
+> New here? See **[docs/onboarding.md](docs/onboarding.md)** for the 15-minute tour — setup, mental model, codebase map, and troubleshooting.
+
 ## What it does
 
 The agent reads a Markdown specification, asks clarifying questions to understand your intent, proposes a hierarchical breakdown of tasks and phases, and writes the approved plan to `workspace/plan.md`. Built directly on `@anthropic-ai/sdk` to keep the tool-use loop transparent for learning.
