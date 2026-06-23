@@ -3,9 +3,11 @@ import { read_file, write_file, search_files } from "./files";
 import { memory_read, memory_write, memory_search } from "./memory";
 import { confluenceSearch } from "../connectors/confluence";
 import { gdriveSearch } from "../connectors/gdrive";
+import { jiraSearch } from "../connectors/jira";
 import { isCanned } from "../connectors/index";
 import confluenceFixture from "../connectors/fixtures/confluence.json" with { type: "json" };
 import driveFixture from "../connectors/fixtures/drive.json" with { type: "json" };
+import jiraFixture from "../connectors/fixtures/jira.json" with { type: "json" };
 import type { DocHit } from "../connectors/types";
 
 function requireString(obj: Record<string, unknown>, key: string): string {
@@ -180,6 +182,17 @@ export const TOOLS: Anthropic.Tool[] = [
       required: ["query"],
     },
   },
+  {
+    name: "jira_search",
+    description:
+      "Search N-iX Jira for issues matching a topic. Returns up to 15 hits with key, " +
+      "summary, url, and last-updated time. Use this to find related tickets and tasks.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Topic or keywords to search for." } },
+      required: ["query"],
+    },
+  },
 ];
 
 export async function dispatch(name: string, input: unknown): Promise<string> {
@@ -227,6 +240,12 @@ export async function dispatch(name: string, input: unknown): Promise<string> {
     case "gdrive_search": {
       const q = requireString(obj, "query");
       const r = isCanned() ? { ok: true, hits: driveFixture as DocHit[] } : await gdriveSearch(q);
+      return JSON.stringify(r);
+    }
+
+    case "jira_search": {
+      const q = requireString(obj, "query");
+      const r = isCanned() ? { ok: true, hits: jiraFixture as DocHit[] } : await jiraSearch(q);
       return JSON.stringify(r);
     }
 

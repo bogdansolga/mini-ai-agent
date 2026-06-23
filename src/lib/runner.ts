@@ -19,11 +19,21 @@ export type RunnerEvent =
   | { type: "await_approval" }
   | {
       type: "search";
-      source: "confluence" | "drive";
+      source: "confluence" | "drive" | "jira";
       status: "start" | "done" | "error";
       count?: number;
       titles?: string[];
       message?: string;
+    }
+  | {
+      type: "tool";
+      id: string;
+      name: string;
+      label: string;
+      icon: string;
+      detail?: string;
+      status: "start" | "done" | "error";
+      count?: number;
     }
   | { type: "result"; text: string }
   | { type: "done" }
@@ -53,13 +63,19 @@ export class Runner {
     }
   }
 
-  async approve(): Promise<void> {
+  async approve(note?: string): Promise<void> {
     if (this.state !== "awaiting_approval") return;
     this.state = "executing";
+    // The agent proceeds on "Approved - proceed"; if the user revised the plan,
+    // append it so the execute turn follows their instructions instead.
+    const revised = note?.trim();
+    const message = revised
+      ? `Approved - proceed. Ignore your original proposal and follow this revised plan instead: ${revised}`
+      : "Approved - proceed";
     try {
       // Tool/search events stream during this call via the agent's onEvent,
       // which the API route maps into `search` events.
-      const reply = await this.agent.chat("Approved - proceed");
+      const reply = await this.agent.chat(message);
       this.emit({ type: "result", text: reply.trim() });
       this.state = "done";
       this.emit({ type: "done" });

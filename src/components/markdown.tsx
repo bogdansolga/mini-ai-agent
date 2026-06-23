@@ -7,9 +7,9 @@ import remarkGfm from "remark-gfm";
 // `node` prop so it isn't forwarded to the DOM element.
 const COMPONENTS: Components = {
   p: ({ node: _node, ...props }) => <p className="my-2 leading-relaxed" {...props} />,
-  h1: ({ node: _node, ...props }) => <h3 className="mt-4 mb-1 text-base font-semibold" {...props} />,
-  h2: ({ node: _node, ...props }) => <h3 className="mt-4 mb-1 text-sm font-semibold" {...props} />,
-  h3: ({ node: _node, ...props }) => <h4 className="mt-3 mb-1 text-sm font-semibold" {...props} />,
+  h1: ({ node: _node, ...props }) => <h3 className="mt-5 mb-2 text-2xl font-bold" {...props} />,
+  h2: ({ node: _node, ...props }) => <h3 className="mt-5 mb-2 text-xl font-bold" {...props} />,
+  h3: ({ node: _node, ...props }) => <h4 className="mt-4 mb-1.5 text-lg font-semibold" {...props} />,
   ul: ({ node: _node, ...props }) => <ul className="my-2 list-disc space-y-1 pl-5" {...props} />,
   ol: ({ node: _node, ...props }) => <ol className="my-2 list-decimal space-y-1 pl-5" {...props} />,
   li: ({ node: _node, ...props }) => <li className="leading-relaxed" {...props} />,

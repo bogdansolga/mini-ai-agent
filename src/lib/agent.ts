@@ -4,7 +4,7 @@ import { loadPrompt } from "./prompts";
 import { logger } from "./logger";
 
 export type AgentEvent =
-  | { type: "tool"; name: string; status: "start" | "ok" | "error"; summary: string; result?: string }
+  | { type: "tool"; id: string; name: string; status: "start" | "ok" | "error"; summary: string; result?: string }
   | { type: "text"; text: string };
 
 export class Agent {
@@ -92,11 +92,11 @@ export class Agent {
           const toolResults = await Promise.all(
             toolUses.map(async (tu) => {
               logger.info(`tool ${tu.name}(${JSON.stringify(tu.input)})`);
-              this.onEvent?.({ type: "tool", name: tu.name, status: "start", summary: JSON.stringify(tu.input) });
+              this.onEvent?.({ type: "tool", id: tu.id, name: tu.name, status: "start", summary: JSON.stringify(tu.input) });
               try {
                 const result = await dispatch(tu.name, tu.input);
                 logger.debug(`tool ${tu.name} → ${result.length} chars`);
-                this.onEvent?.({ type: "tool", name: tu.name, status: "ok", summary: `${result.length} chars`, result });
+                this.onEvent?.({ type: "tool", id: tu.id, name: tu.name, status: "ok", summary: `${result.length} chars`, result });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: tu.id,
@@ -105,7 +105,7 @@ export class Agent {
               } catch (err) {
                 const msg = err instanceof Error ? err.message : String(err);
                 logger.warn(`tool ${tu.name} failed`, msg);
-                this.onEvent?.({ type: "tool", name: tu.name, status: "error", summary: String(err) });
+                this.onEvent?.({ type: "tool", id: tu.id, name: tu.name, status: "error", summary: String(err) });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: tu.id,
