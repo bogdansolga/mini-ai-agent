@@ -6,20 +6,30 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "start": "tsx src/index.ts",
-    "typecheck": "tsc",
-    "test": "bun test",
-    "web": "bun run src/web/server.ts"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "cli": "tsx src/index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
     "dotenv": "latest",
     "marked": "^12",
-    "marked-terminal": "^7"
+    "marked-terminal": "^7",
+    "next": "16.2.9",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.1",
     "@types/marked-terminal": "^6.1.1",
     "@types/node": "latest",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "tailwindcss": "4.3.1",
     "tsx": "latest",
     "typescript": "latest"
   }

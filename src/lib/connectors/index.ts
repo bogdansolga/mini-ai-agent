@@ -1,7 +1,7 @@
 // src/connectors/index.ts
-import { confluenceSearch } from "./confluence.js";
-import { gdriveSearch } from "./gdrive.js";
-import type { ConnectorResult, DocHit } from "./types.js";
+import { confluenceSearch } from "./confluence";
+import { gdriveSearch } from "./gdrive";
+import type { ConnectorResult, DocHit } from "./types";
 import confluenceFixture from "./fixtures/confluence.json" with { type: "json" };
 import driveFixture from "./fixtures/drive.json" with { type: "json" };
 

@@ -7,6 +7,11 @@ node_modules/
 bun.lockb
 tsconfig.tsbuildinfo
 
+# Next.js
+.next/
+next-env.d.ts
+draft.md
+
 # IDE
 .idea/
 .vscode/

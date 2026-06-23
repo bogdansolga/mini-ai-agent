@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { TOOLS, dispatch } from "./tools/index.js";
-import { loadPrompt } from "./prompts.js";
-import { logger } from "./logger.js";
+import { TOOLS, dispatch } from "./tools/index";
+import { loadPrompt } from "./prompts";
+import { logger } from "./logger";
 
 export type AgentEvent =
-  | { type: "tool"; name: string; status: "start" | "ok" | "error"; summary: string }
+  | { type: "tool"; name: string; status: "start" | "ok" | "error"; summary: string; result?: string }
   | { type: "text"; text: string };
 
 export class Agent {
@@ -96,7 +96,7 @@ export class Agent {
               try {
                 const result = await dispatch(tu.name, tu.input);
                 logger.debug(`tool ${tu.name} → ${result.length} chars`);
-                this.onEvent?.({ type: "tool", name: tu.name, status: "ok", summary: `${result.length} chars` });
+                this.onEvent?.({ type: "tool", name: tu.name, status: "ok", summary: `${result.length} chars`, result });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: tu.id,

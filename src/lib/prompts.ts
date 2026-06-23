@@ -5,7 +5,9 @@ export function loadPrompt(
   name: string,
   vars?: Record<string, string>
 ): string {
-  const promptPath = resolve(import.meta.dirname, "..", "prompts", `${name}.md`);
+  // Resolve from the repo root at runtime. process.cwd() is the project root
+  // for both the Next server (dev/start) and the CLI (tsx src/index.ts).
+  const promptPath = resolve(process.cwd(), "prompts", `${name}.md`);
 
   let content: string;
   try {

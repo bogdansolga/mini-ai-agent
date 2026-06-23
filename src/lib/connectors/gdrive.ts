@@ -1,6 +1,6 @@
 // src/connectors/gdrive.ts
-import { getGoogleToken } from "./auth.js";
-import type { ConnectorResult, DocHit } from "./types.js";
+import { getGoogleToken } from "./auth";
+import type { ConnectorResult, DocHit } from "./types";
 
 export interface GDriveDeps {
   getGoogleToken: typeof getGoogleToken;

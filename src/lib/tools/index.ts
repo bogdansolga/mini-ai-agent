@@ -1,12 +1,12 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { read_file, write_file, search_files } from "./files.js";
-import { memory_read, memory_write, memory_search } from "./memory.js";
-import { confluenceSearch } from "../connectors/confluence.js";
-import { gdriveSearch } from "../connectors/gdrive.js";
-import { isCanned } from "../connectors/index.js";
+import { read_file, write_file, search_files } from "./files";
+import { memory_read, memory_write, memory_search } from "./memory";
+import { confluenceSearch } from "../connectors/confluence";
+import { gdriveSearch } from "../connectors/gdrive";
+import { isCanned } from "../connectors/index";
 import confluenceFixture from "../connectors/fixtures/confluence.json" with { type: "json" };
 import driveFixture from "../connectors/fixtures/drive.json" with { type: "json" };
-import type { DocHit } from "../connectors/types.js";
+import type { DocHit } from "../connectors/types";
 
 function requireString(obj: Record<string, unknown>, key: string): string {
   const v = obj[key];

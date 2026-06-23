@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { resolveSafePath, WORKSPACE_ROOT } from "../sandbox.js";
+import { resolveSafePath, WORKSPACE_ROOT } from "../sandbox";
 
 const MEMORY_DIR_REL = "memory";
 const MEMORY_DIR_ABS = path.join(WORKSPACE_ROOT, MEMORY_DIR_REL);

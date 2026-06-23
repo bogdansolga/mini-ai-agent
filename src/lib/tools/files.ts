@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { resolveSafePath, WORKSPACE_ROOT } from "../sandbox.js";
+import { resolveSafePath, WORKSPACE_ROOT } from "../sandbox";
 
 // ── read_file ─────────────────────────────────────────────────────────────────
 

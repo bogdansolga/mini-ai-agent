@@ -1,5 +1,5 @@
 // src/connectors/confluence.ts
-import type { ConnectorResult, DocHit } from "./types.js";
+import type { ConnectorResult, DocHit } from "./types";
 
 export interface ConfluenceDeps {
   fetch: typeof fetch;
