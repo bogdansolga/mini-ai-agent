@@ -68,3 +68,15 @@ All file I/O from the agent is restricted to `./workspace/`. The input spec can 
 | `DEBUG_LEVEL` | No | `info` | Logger level: `debug` / `info` / `warn` / `error` |
 
 Set these in your `.env` file.
+
+## Demo (web) — Doc Correlator
+
+```bash
+bun install
+cp .env.example .env   # fill ANTHROPIC_API_KEY, MODEL, CONFLUENCE_* ; Drive uses the OAuth token file
+bun run web            # http://localhost:4321
+```
+
+Type a topic (e.g. "onboarding"). Watch the agent **Analyze → Plan**, click **Approve plan**,
+then watch it **Execute** searches across Confluence + Google Drive and produce a correlation
+brief. Rehearse offline with `CANNED=1 bun run web` (stubs the connectors, not the model).
