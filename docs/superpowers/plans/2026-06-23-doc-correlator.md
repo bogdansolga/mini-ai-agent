@@ -6,7 +6,13 @@
 
 **Architecture:** Keep the existing Anthropic tool-use loop in `src/agent.ts`. Add native-TS connectors (`src/connectors/`) that port apex-skill's Confluence/Drive auth + endpoints. Add agent tools that call them. Wrap the loop in a `runner` that emits phase/tool events; serve a single-pane web UI over `Bun.serve` with an SSE stream and an `/approve` gate.
 
-**Tech Stack:** TypeScript, Bun (runtime + `bun test`), `@anthropic-ai/sdk`, native `fetch`, SSE. No new heavy deps.
+**Tech Stack:** TypeScript, Bun (runtime), `@anthropic-ai/sdk`, native `fetch`, SSE. No new heavy deps.
+
+> **TESTING WAIVED (user instruction, 2026-06-23):** No unit / integration / TDD tests.
+> Skip every "write the failing test" / "run test" step and create no `tests/` files. The
+> implementation code in each task stands as written. Verify each task with `bun run typecheck`
+> and, where a task includes a manual run, the canned (`CANNED=1`) smoke run. The `splitPhases`
+> and connector logic still ship — just without test files.
 
 ---
 
