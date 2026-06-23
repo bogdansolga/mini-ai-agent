@@ -1,6 +1,12 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { read_file, write_file, search_files } from "./files.js";
 import { memory_read, memory_write, memory_search } from "./memory.js";
+import { confluenceSearch } from "../connectors/confluence.js";
+import { gdriveSearch } from "../connectors/gdrive.js";
+import { isCanned } from "../connectors/index.js";
+import confluenceFixture from "../connectors/fixtures/confluence.json" with { type: "json" };
+import driveFixture from "../connectors/fixtures/drive.json" with { type: "json" };
+import type { DocHit } from "../connectors/types.js";
 
 function requireString(obj: Record<string, unknown>, key: string): string {
   const v = obj[key];
@@ -152,6 +158,28 @@ export const TOOLS: Anthropic.Tool[] = [
       required: ["query"],
     },
   },
+  {
+    name: "confluence_search",
+    description:
+      "Search N-iX Confluence for pages matching a topic. Returns up to 25 hits " +
+      "with id, title, url, and a snippet. Use this to find documentation pages.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Topic or keywords to search for." } },
+      required: ["query"],
+    },
+  },
+  {
+    name: "gdrive_search",
+    description:
+      "Search the user's Google Drive (full-text) for files matching a topic. Returns up to " +
+      "10 hits with id, title, url, and modified time. Use this to find documents and slides.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Topic or keywords to search for." } },
+      required: ["query"],
+    },
+  },
 ];
 
 export async function dispatch(name: string, input: unknown): Promise<string> {
@@ -189,6 +217,18 @@ export async function dispatch(name: string, input: unknown): Promise<string> {
 
     case "memory_search":
       return memory_search({ query: requireString(obj, "query") });
+
+    case "confluence_search": {
+      const q = requireString(obj, "query");
+      const r = isCanned() ? { ok: true, hits: confluenceFixture as DocHit[] } : await confluenceSearch(q);
+      return JSON.stringify(r);
+    }
+
+    case "gdrive_search": {
+      const q = requireString(obj, "query");
+      const r = isCanned() ? { ok: true, hits: driveFixture as DocHit[] } : await gdriveSearch(q);
+      return JSON.stringify(r);
+    }
 
     default:
       throw new Error(`Unknown tool: ${name}`);
