@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Doc Correlator",
+  title: "Documents Correlator",
   description: "Find and correlate documents about a topic across your systems.",
 };
 

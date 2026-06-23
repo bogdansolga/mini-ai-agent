@@ -127,13 +127,28 @@ export default function Page() {
     await fetch(`/api/approve/${runId}`, { method: "POST" });
   }
 
+  function downloadBrief() {
+    if (!result) return;
+    const blob = new Blob([result], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const slug =
+      task.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "brief";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}-brief.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   const sourcesInPlay = (["confluence", "drive"] as const).filter((s) => searches[s]);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-2xl px-5 py-8">
+    <main className="mx-auto min-h-dvh max-w-7xl px-6 py-8">
       <header className="mb-7 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Doc Correlator</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Documents Correlator</h1>
           <p className="text-sm text-muted-foreground">
             One agent, finding and connecting documents across your tools.
           </p>
@@ -251,12 +266,20 @@ export default function Page() {
         {/* Result */}
         {result && (
           <section className="rounded-xl border border-border border-l-4 border-l-emerald-500 bg-white p-4">
-            <div className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground">RESULT</div>
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <div className="text-xs font-semibold tracking-wide text-muted-foreground">RESULT</div>
+              <button
+                onClick={downloadBrief}
+                className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-primary hover:border-primary"
+              >
+                ↓ Download .md
+              </button>
+            </div>
             <div className="text-[15px]">
               <Markdown>{result}</Markdown>
             </div>
             {done && (
-              <div className="mt-2 text-xs text-muted-foreground">Saved to workspace/brief.md</div>
+              <div className="mt-2 text-xs text-muted-foreground">Also saved to workspace/brief.md</div>
             )}
           </section>
         )}
