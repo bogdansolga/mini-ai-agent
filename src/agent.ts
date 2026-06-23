@@ -3,6 +3,10 @@ import { TOOLS, dispatch } from "./tools/index.js";
 import { loadPrompt } from "./prompts.js";
 import { logger } from "./logger.js";
 
+export type AgentEvent =
+  | { type: "tool"; name: string; status: "start" | "ok" | "error"; summary: string }
+  | { type: "text"; text: string };
+
 export class Agent {
   private client: Anthropic;
   private readonly model: string;
@@ -11,6 +15,7 @@ export class Agent {
   private readonly systemPrompt: string;
   private history: Anthropic.Messages.MessageParam[];
   private readonly initialUserMessage: string | undefined;
+  private readonly onEvent?: (e: AgentEvent) => void;
 
   constructor(opts: {
     apiKey: string;
@@ -19,6 +24,7 @@ export class Agent {
     maxIterations?: number;
     initialUserMessage?: string;
     history?: Anthropic.Messages.MessageParam[];
+    onEvent?: (e: AgentEvent) => void;
   }) {
     this.client = new Anthropic({ apiKey: opts.apiKey });
     this.model = opts.model;
@@ -26,6 +32,7 @@ export class Agent {
     this.maxIterations = opts.maxIterations ?? 10;
     this.systemPrompt = loadPrompt("system");
     this.initialUserMessage = opts.initialUserMessage;
+    this.onEvent = opts.onEvent;
 
     if (opts.history) {
       this.history = opts.history;
@@ -72,7 +79,9 @@ export class Agent {
         this.history.push({ role: "assistant", content: response.content });
 
         if (response.stop_reason === "end_turn") {
-          return this.extractText(response.content);
+          const text = this.extractText(response.content);
+          this.onEvent?.({ type: "text", text });
+          return text;
         }
 
         if (response.stop_reason === "tool_use") {
@@ -82,9 +91,11 @@ export class Agent {
           const toolResults = await Promise.all(
             toolUses.map(async (tu) => {
               logger.info(`tool ${tu.name}(${JSON.stringify(tu.input)})`);
+              this.onEvent?.({ type: "tool", name: tu.name, status: "start", summary: JSON.stringify(tu.input) });
               try {
                 const result = await dispatch(tu.name, tu.input);
                 logger.debug(`tool ${tu.name} → ${result.length} chars`);
+                this.onEvent?.({ type: "tool", name: tu.name, status: "ok", summary: `${result.length} chars` });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: tu.id,
@@ -93,6 +104,7 @@ export class Agent {
               } catch (err) {
                 const msg = err instanceof Error ? err.message : String(err);
                 logger.warn(`tool ${tu.name} failed`, msg);
+                this.onEvent?.({ type: "tool", name: tu.name, status: "error", summary: String(err) });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: tu.id,
