@@ -38,8 +38,16 @@ function preflight(): string[] {
 
 function send(run: Run, e: RunnerEvent) {
   run.buffer.push(e);
-  const data = `data: ${JSON.stringify(e)}\n\n`;
-  for (const c of run.clients) c.enqueue(new TextEncoder().encode(data));
+  const data = new TextEncoder().encode(`data: ${JSON.stringify(e)}\n\n`);
+  for (const c of run.clients) {
+    try {
+      c.enqueue(data);
+    } catch {
+      // Controller already closed (client disconnected) — drop it so it can't
+      // throw again and block delivery to the remaining clients.
+      run.clients.delete(c);
+    }
+  }
 }
 
 function newAgent(onEvent: (e: { type: string; name?: string; status?: string; summary?: string }) => void): Agent {
@@ -87,12 +95,16 @@ Bun.serve({
     if (ev) {
       const run = runs.get(ev[1]);
       if (!run) return new Response("no such run", { status: 404 });
+      let ctrl: ReadableStreamDefaultController;
       const stream = new ReadableStream({
         start(controller) {
+          ctrl = controller;
           run.clients.add(controller);
           for (const e of run.buffer) controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(e)}\n\n`));
         },
-        cancel() {},
+        cancel() {
+          run.clients.delete(ctrl);
+        },
       });
       return new Response(stream, {
         headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" },
