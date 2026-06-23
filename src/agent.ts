@@ -25,12 +25,13 @@ export class Agent {
     initialUserMessage?: string;
     history?: Anthropic.Messages.MessageParam[];
     onEvent?: (e: AgentEvent) => void;
+    systemPromptOverride?: string;
   }) {
     this.client = new Anthropic({ apiKey: opts.apiKey });
     this.model = opts.model;
     this.maxTokens = opts.maxTokens ?? 4096;
     this.maxIterations = opts.maxIterations ?? 10;
-    this.systemPrompt = loadPrompt("system");
+    this.systemPrompt = opts.systemPromptOverride ?? loadPrompt("system");
     this.initialUserMessage = opts.initialUserMessage;
     this.onEvent = opts.onEvent;
 
