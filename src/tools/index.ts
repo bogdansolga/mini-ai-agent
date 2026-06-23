@@ -1,5 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { read_file, write_file, search_files } from "./files.js";
+import { memory_read, memory_write, memory_search } from "./memory.js";
 
 function requireString(obj: Record<string, unknown>, key: string): string {
   const v = obj[key];
@@ -16,6 +17,15 @@ function optionalString(obj: Record<string, unknown>, key: string): string | und
     throw new Error(`Invalid tool input: '${key}' must be a string if provided`);
   }
   return v;
+}
+
+function optionalStringArray(obj: Record<string, unknown>, key: string): string[] | undefined {
+  const v = obj[key];
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "string")) {
+    throw new Error(`Invalid tool input: '${key}' must be an array of strings if provided`);
+  }
+  return v as string[];
 }
 
 export const TOOLS: Anthropic.Tool[] = [
@@ -79,6 +89,69 @@ export const TOOLS: Anthropic.Tool[] = [
       required: ["query"],
     },
   },
+  {
+    name: "memory_read",
+    description:
+      "Read long-term memory. If 'topic' is provided, returns the contents of memory/<topic>.md. " +
+      "If omitted, returns an index of all memory topics with a short preview of each. " +
+      "Call this at the start of a session to see what is already known.",
+    input_schema: {
+      type: "object",
+      properties: {
+        topic: {
+          type: "string",
+          description:
+            "Optional kebab-case topic slug (e.g. 'preferences'). " +
+            "Omit to list all topics.",
+        },
+      },
+    },
+  },
+  {
+    name: "memory_write",
+    description:
+      "Append a durable entry to long-term memory at memory/<topic>.md. " +
+      "Use ONLY for facts that should survive the next session: user preferences, " +
+      "project conventions, recurring constraints, decisions. " +
+      "Do NOT use for conversation transcripts or single-session task state.",
+    input_schema: {
+      type: "object",
+      properties: {
+        topic: {
+          type: "string",
+          description:
+            "Kebab-case slug used as filename (e.g. 'preferences', 'project-conventions'). " +
+            "Must match /^[a-z0-9]+(-[a-z0-9]+)*$/.",
+        },
+        content: {
+          type: "string",
+          description: "The entry body. One fact or decision, concise.",
+        },
+        tags: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional tags appended to the entry header.",
+        },
+      },
+      required: ["topic", "content"],
+    },
+  },
+  {
+    name: "memory_search",
+    description:
+      "Case-insensitive substring search across all long-term memory files. " +
+      "Returns up to 20 matching lines with 'memory/<file>:<line>:' prefixes.",
+    input_schema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Substring to search for (case-insensitive).",
+        },
+      },
+      required: ["query"],
+    },
+  },
 ];
 
 export async function dispatch(name: string, input: unknown): Promise<string> {
@@ -103,6 +176,19 @@ export async function dispatch(name: string, input: unknown): Promise<string> {
         query: requireString(obj, "query"),
         path_glob: optionalString(obj, "path_glob"),
       });
+
+    case "memory_read":
+      return memory_read({ topic: optionalString(obj, "topic") });
+
+    case "memory_write":
+      return memory_write({
+        topic: requireString(obj, "topic"),
+        content: requireString(obj, "content"),
+        tags: optionalStringArray(obj, "tags"),
+      });
+
+    case "memory_search":
+      return memory_search({ query: requireString(obj, "query") });
 
     default:
       throw new Error(`Unknown tool: ${name}`);
