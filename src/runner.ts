@@ -29,11 +29,9 @@ export function splitPhases(text: string): Array<{ phase: "analyze" | "plan" | "
 
 export class Runner {
   state: RunnerState = "idle";
-  private task = "";
   constructor(private agent: ChatLike, private emit: (e: RunnerEvent) => void) {}
 
   async start(task: string): Promise<void> {
-    this.task = task;
     this.state = "analyzing";
     try {
       const reply = await this.agent.chat(task);
