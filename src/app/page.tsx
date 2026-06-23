@@ -218,14 +218,14 @@ export default function Page() {
   const sourcesInPlay = (["confluence", "drive", "jira"] as const).filter((s) => searches[s]);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-7xl px-6 py-8">
+    <main className="mx-auto min-h-dvh max-w-7xl px-6 pt-14 pb-8">
       <header className="mb-7 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold tracking-tight">Documents Correlator</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Documents Correlator</h1>
             {running && approved && <LiveDot />}
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             One agent, finding and connecting documents across your tools.
           </p>
         </div>
